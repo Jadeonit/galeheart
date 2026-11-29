@@ -47,9 +47,17 @@ public final class BountyManager {
 
     // ------------------------------------------------------------ contracts
 
-    /** Assigns a target if the player has none, or theirs is offline. */
+    /** Assigns a target only while a window is open; clears stale contracts otherwise. */
     public void ensureTarget(Player player) {
         PlayerData data = plugin.store().get(player.getUniqueId());
+        if (!active) {
+            if (data.targetId != null || !data.targetName.isBlank()) {
+                data.targetId = null;
+                data.targetName = "";
+                plugin.store().write(data);
+            }
+            return;
+        }
         if (data.targetId != null) {
             if (!data.targetId.equals(player.getUniqueId()) && Bukkit.getPlayer(data.targetId) != null) {
                 return;
@@ -79,11 +87,10 @@ public final class BountyManager {
     }
 
     public String targetName(Player player) {
-        PlayerData data = plugin.store().get(player.getUniqueId());
-        if (data.targetId == null) {
-            assign(player);
-            data = plugin.store().get(player.getUniqueId());
+        if (!active) {
+            return null;
         }
+        PlayerData data = plugin.store().get(player.getUniqueId());
         if (data.targetId == null) {
             return null;
         }
@@ -142,13 +149,13 @@ public final class BountyManager {
         if (!plugin.getConfig().getBoolean("bounty.enabled", true)) {
             return;
         }
-        for (Player online : Bukkit.getOnlinePlayers()) {
-            ensureTarget(online);
-        }
         if (active) {
             if (System.currentTimeMillis() >= endsAt) {
                 finish();
                 return;
+            }
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                ensureTarget(online);
             }
             updateBar();
             return;
@@ -252,6 +259,7 @@ public final class BountyManager {
                 BossBar.Color.RED, BossBar.Overlay.PROGRESS);
         for (Player player : Bukkit.getOnlinePlayers()) {
             bar.addViewer(player);
+            ensureTarget(player);
         }
 
         Bukkit.broadcast(Msg.parse(plugin.prefix() + "<red><bold>BOUNTY WINDOW<red> for <white>" + minutes
@@ -293,11 +301,25 @@ public final class BountyManager {
         }
         active = false;
         removeBar();
-        Bukkit.broadcast(Msg.parse(plugin.prefix() + "<gray>The bounty window is closed. Contracts pay normally again."));
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            PlayerData data = plugin.store().get(player.getUniqueId());
+            data.targetId = null;
+            data.targetName = "";
+            plugin.store().write(data);
+        }
+        Bukkit.broadcast(Msg.parse(plugin.prefix() + "<gray>The bounty window is closed. Contracts are gone until the next one."));
         plugin.notifier().send("Bounty closed", "The bounty window is over.", 0x95A5A6);
     }
 
     public void cancel() {
+        if (active) {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                PlayerData data = plugin.store().get(player.getUniqueId());
+                data.targetId = null;
+                data.targetName = "";
+                plugin.store().write(data);
+            }
+        }
         active = false;
         removeBar();
     }

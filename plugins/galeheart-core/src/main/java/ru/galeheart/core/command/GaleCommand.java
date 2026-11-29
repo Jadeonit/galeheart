@@ -163,12 +163,17 @@ public final class GaleCommand implements CommandExecutor {
             sender.sendMessage(Msg.parse(plugin.prefix() + "<gray>Use /bounty in game."));
             return true;
         }
+        if (!plugin.bounty().active()) {
+            sender.sendMessage(Msg.parse(plugin.prefix()
+                    + "<gray>No bounty window is open. Windows run on random nights — watch <white>/news<gray>."));
+            return true;
+        }
         String name = plugin.bounty().targetName(player);
         if (name == null) {
             sender.sendMessage(Msg.parse(plugin.prefix() + "<gray>No contract yet. Need another player online."));
         } else {
             sender.sendMessage(Msg.parse(plugin.prefix() + "<gray>Your contract: <white>" + name
-                    + " <dark_gray>· <gray>kill them for <red>+1 heart"));
+                    + " <dark_gray>· <gray>kill them for a heart"));
         }
         return true;
     }
