@@ -88,6 +88,9 @@ SFX = {
     "chime": chime(),
 }
 
+# per-file loudness target, everything else stays quiet on purpose
+LOUDNESS = {"gameplay2.mp4": -16.0}
+
 # seconds -> effect, matching the text beats in the videos
 TIMELINES = {
     "vertical.mp4": [
@@ -164,6 +167,7 @@ def render(path, events):
 
 def mux(video, wav_path, out_path):
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    loudness = LOUDNESS.get(os.path.basename(video), -23)
     cmd = [
         ffmpeg, "-y",
         "-i", video,
@@ -172,7 +176,7 @@ def mux(video, wav_path, out_path):
         "-c:a", "aac",
         "-b:a", "160k",
         "-ar", "44100",
-        "-af", "loudnorm=I=-23:TP=-2.0:LRA=11",
+        "-af", f"loudnorm=I={loudness}:TP=-1.5:LRA=11",
         "-shortest",
         out_path,
     ]
