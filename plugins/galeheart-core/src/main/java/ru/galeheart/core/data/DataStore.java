@@ -108,6 +108,7 @@ public final class DataStore {
                 player.achievements.add(achievement);
             }
         }
+        player.kitData = section.getString("kit-data", "");
 
         ConfigurationSection quests = section.getConfigurationSection("quests");
         if (quests != null) {
@@ -161,6 +162,7 @@ public final class DataStore {
         data.set(path + ".lifetime-shards", player.lifetimeShards);
         data.set(path + ".shards-spent", player.shardsSpent);
         data.set(path + ".achievements", new java.util.ArrayList<>(player.achievements));
+        data.set(path + ".kit-data", player.kitData);
         data.set(path + ".progress", null);
         for (Map.Entry<String, Integer> entry : player.questProgress.entrySet()) {
             data.set(path + ".progress." + entry.getKey(), entry.getValue());

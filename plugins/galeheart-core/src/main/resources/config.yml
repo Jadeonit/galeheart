@@ -456,3 +456,22 @@ news:
 event:
   og-cosmetic: og
   og-until: '2026-11-27T06:00:00Z'
+tweaks:
+  anvil:
+    enabled: true
+    remove-limit: true
+    cost-multiplier: 0.8
+    cheap-recipe: true
+    repair-with-ingot: true
+  light-golden-apple:
+    enabled: true
+    regeneration-seconds: 4
+    absorption-seconds: 30
+kit:
+  slots-small: 9
+  slots-medium: 18
+  slots-large: 27
+  medium-level: 25
+  large-level: 50
+  blocked-worlds:
+  - arena

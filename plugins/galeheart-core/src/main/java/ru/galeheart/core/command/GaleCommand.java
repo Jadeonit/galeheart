@@ -39,6 +39,7 @@ public final class GaleCommand implements CommandExecutor {
             case "achievements" -> achievements(sender);
             case "cosmetic" -> cosmetic(sender, args);
             case "news" -> news(sender, args);
+            case "kit" -> kit(sender);
             default -> false;
         };
     }
@@ -258,6 +259,15 @@ public final class GaleCommand implements CommandExecutor {
             return true;
         }
         plugin.passGui().open(player);
+        return true;
+    }
+
+    private boolean kit(CommandSender sender) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage(Msg.parse(plugin.prefix() + "<gray>Use /kit in game."));
+            return true;
+        }
+        plugin.kits().open(player);
         return true;
     }
 

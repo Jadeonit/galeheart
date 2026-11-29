@@ -38,6 +38,10 @@ commands:
     description: Latest announcements from Discord
     usage: /news [page]
     aliases: [ announcements ]
+  kit:
+    description: Personal stash
+    usage: /kit
+    aliases: [ stash ]
   grant:
     description: Grant a donation rank
     usage: /grant <player> <rank>

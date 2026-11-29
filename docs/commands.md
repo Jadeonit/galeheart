@@ -13,6 +13,7 @@ Everything a player or an admin can type. No teleports anywhere: `/home`, `/tpa`
 | `/top` | Hearts leaderboard, top 10 |
 | `/pass` | Opens the season pass menu: level, shards, rewards, shortcuts |
 | `/locker` | Cosmetics wardrobe: titles, trails, join effects |
+| `/kit` | Personal stash - portable storage that survives death |
 | `/achievements` | Achievement board with progress and shard rewards |
 | `/pass shop` | Same as `/locker` |
 | `/pass buy <id>` | Buy a cosmetic without opening the menu |

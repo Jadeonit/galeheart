@@ -44,6 +44,9 @@ public final class PlayerData {
     public int shardsSpent;
     public final Set<String> achievements = new HashSet<>();
 
+    /** Personal stash: base64 serialised inventory contents. */
+    public String kitData = "";
+
     // Bounty contract
     public UUID targetId;
     public String targetName = "";
