@@ -43,6 +43,15 @@ CUTS = [
         "bullets": ["kill them, take a heart", "the contract rerolls", "nobody is safe"],
         "accent": (230, 120, 60),
     },
+    {
+        "file": "tt_kit.mp4",
+        "hook": "YOUR BASE",
+        "hook2": "IN YOUR POCKET",
+        "sub": "personal stash, /kit",
+        "badge": "NEW · TODAY",
+        "bullets": ["9 slots, 27 at pass level 50", "does not drop on death", "not while you are in combat"],
+        "accent": (79, 169, 201),
+    },
 ]
 
 
