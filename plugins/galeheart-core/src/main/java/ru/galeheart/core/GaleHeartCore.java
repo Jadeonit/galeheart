@@ -85,7 +85,7 @@ public final class GaleHeartCore extends JavaPlugin {
 
         GaleCommand executor = new GaleCommand(this);
         for (String name : new String[]{"hearts", "top", "season", "quest", "pass", "grant", "bounty",
-                "locker", "achievements", "cosmetic", "news"}) {
+                "locker", "achievements", "cosmetic", "news", "kit"}) {
             PluginCommand command = getCommand(name);
             if (command != null) {
                 command.setExecutor(executor);
