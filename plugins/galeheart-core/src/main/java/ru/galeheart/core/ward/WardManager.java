@@ -8,10 +8,14 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
+import org.bukkit.event.inventory.PrepareGrindstoneEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.inventory.AnvilInventory;
 import org.bukkit.inventory.CraftingInventory;
+import org.bukkit.inventory.GrindstoneInventory;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ShapelessRecipe;
@@ -93,6 +97,7 @@ public final class WardManager implements Listener {
     private final NamespacedKey socketsKey;
     private final NamespacedKey catalystKey;
     private final NamespacedKey pocketKey;
+    private final NamespacedKey returnKey;
 
     public WardManager(GaleHeartCore plugin) {
         this.plugin = plugin;
@@ -102,6 +107,7 @@ public final class WardManager implements Listener {
         this.socketsKey = new NamespacedKey(plugin, "ward_sockets");
         this.catalystKey = new NamespacedKey(plugin, "ward_catalyst");
         this.pocketKey = new NamespacedKey(plugin, "ward_pocket");
+        this.returnKey = new NamespacedKey(plugin, "ward_return");
     }
 
     // ------------------------------------------------------------ items
@@ -287,13 +293,6 @@ public final class WardManager implements Listener {
         ItemMeta wardMeta = ward.getItemMeta();
         String type = wardMeta.getPersistentDataContainer().get(wardTypeKey, PersistentDataType.STRING);
         int level = wardMeta.getPersistentDataContainer().getOrDefault(wardLevelKey, PersistentDataType.INTEGER, 1);
-        for (int slot = 1; slot <= current; slot++) {
-            String stored = armour.getItemMeta().getPersistentDataContainer()
-                    .get(new NamespacedKey(plugin, "ward_slot_type_" + slot), PersistentDataType.STRING);
-            if (stored != null && stored.equalsIgnoreCase(type)) {
-                return null;
-            }
-        }
         int free = -1;
         for (int slot = 1; slot <= current; slot++) {
             String stored = armour.getItemMeta().getPersistentDataContainer()
@@ -387,6 +386,91 @@ public final class WardManager implements Listener {
             return;
         }
         inventory.setResult(ward(type, target));
+    }
+
+    @EventHandler
+    public void onPrepareGrindstone(PrepareGrindstoneEvent event) {
+        if (!plugin.getConfig().getBoolean("wards.enabled", true)) {
+            return;
+        }
+        GrindstoneInventory inventory = event.getInventory();
+        ItemStack top = inventory.getItem(0);
+        ItemStack bottom = inventory.getItem(1);
+        if (top == null || top.getType().isAir() || sockets(top) <= 0) {
+            return;
+        }
+        if (bottom != null && !bottom.getType().isAir()) {
+            return;
+        }
+        ItemStack stripped = top.clone();
+        ItemMeta meta = stripped.getItemMeta();
+        if (meta == null) {
+            return;
+        }
+        StringBuilder removed = new StringBuilder();
+        int total = sockets(stripped);
+        for (int slot = 1; slot <= total; slot++) {
+            NamespacedKey typeKey = new NamespacedKey(plugin, "ward_slot_type_" + slot);
+            NamespacedKey levelKey = new NamespacedKey(plugin, "ward_slot_level_" + slot);
+            String type = meta.getPersistentDataContainer().get(typeKey, PersistentDataType.STRING);
+            int level = meta.getPersistentDataContainer().getOrDefault(levelKey, PersistentDataType.INTEGER, 0);
+            if (type != null && !type.isBlank()) {
+                if (!removed.isEmpty()) {
+                    removed.append(',');
+                }
+                removed.append(type).append(':').append(level);
+            }
+            meta.getPersistentDataContainer().remove(typeKey);
+            meta.getPersistentDataContainer().remove(levelKey);
+        }
+        if (removed.isEmpty()) {
+            return;
+        }
+        meta.getPersistentDataContainer().set(returnKey, PersistentDataType.STRING, removed.toString());
+        stripped.setItemMeta(meta);
+        event.setResult(describe(stripped));
+    }
+
+    @EventHandler
+    public void onGrindstoneTake(InventoryClickEvent event) {
+        if (event.getInventory().getType() != InventoryType.GRINDSTONE || event.getRawSlot() != 2) {
+            return;
+        }
+        ItemStack current = event.getCurrentItem();
+        if (current == null || !current.hasItemMeta()) {
+            return;
+        }
+        String removed = current.getItemMeta().getPersistentDataContainer()
+                .get(returnKey, PersistentDataType.STRING);
+        if (removed == null || removed.isBlank()) {
+            return;
+        }
+        Player player = event.getWhoClicked() instanceof Player p ? p : null;
+        if (player == null) {
+            return;
+        }
+        ItemMeta meta = current.getItemMeta();
+        meta.getPersistentDataContainer().remove(returnKey);
+        current.setItemMeta(meta);
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            for (String part : removed.split(",")) {
+                String[] bits = part.split(":");
+                Type type = Type.parse(bits[0]);
+                if (type == null) {
+                    continue;
+                }
+                int level = 1;
+                if (bits.length > 1) {
+                    try {
+                        level = Integer.parseInt(bits[1]);
+                    } catch (NumberFormatException ignored) {
+                        level = 1;
+                    }
+                }
+                player.getInventory().addItem(ward(type, level));
+            }
+            player.sendMessage(Msg.parse(plugin.prefix() + "<green>Wards removed from the armour."));
+        });
     }
 
     @EventHandler
