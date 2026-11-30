@@ -40,6 +40,7 @@ public final class GaleCommand implements CommandExecutor {
             case "cosmetic" -> cosmetic(sender, args);
             case "news" -> news(sender, args);
             case "kit" -> kit(sender);
+            case "ward" -> ward(sender, args);
             default -> false;
         };
     }
@@ -264,6 +265,54 @@ public final class GaleCommand implements CommandExecutor {
             return true;
         }
         plugin.passGui().open(player);
+        return true;
+    }
+
+    private boolean ward(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("galeheart.admin")) {
+            sender.sendMessage(Msg.parse(plugin.prefix() + "<red>No permission."));
+            return true;
+        }
+        if (args.length < 2) {
+            sender.sendMessage(Msg.parse(plugin.prefix()
+                    + "<gray>/ward give <player> <type> <level> · /ward pocket <player> [n] · /ward catalyst <player> <level>"));
+            return true;
+        }
+        String action = args[0].toLowerCase();
+        Player target = Bukkit.getPlayerExact(args[1]);
+        if (target == null) {
+            sender.sendMessage(Msg.parse(plugin.prefix() + "<red>Player not found."));
+            return true;
+        }
+        switch (action) {
+            case "pocket" -> {
+                int amount = args.length >= 3 ? parse(args[2], 1) : 1;
+                for (int index = 0; index < amount; index++) {
+                    target.getInventory().addItem(plugin.wards().pocket());
+                }
+                sender.sendMessage(Msg.parse(plugin.prefix() + "<green>Gave " + amount + " ward pocket(s)."));
+            }
+            case "catalyst" -> {
+                int level = args.length >= 3 ? parse(args[2], 2) : 2;
+                target.getInventory().addItem(plugin.wards().catalyst(level));
+                sender.sendMessage(Msg.parse(plugin.prefix() + "<green>Gave catalyst " + level + "."));
+            }
+            case "give" -> {
+                if (args.length < 4) {
+                    sender.sendMessage(Msg.parse(plugin.prefix() + "<gray>/ward give <player> <type> <level>"));
+                    return true;
+                }
+                var type = ru.galeheart.core.ward.WardManager.Type.parse(args[2]);
+                if (type == null) {
+                    sender.sendMessage(Msg.parse(plugin.prefix() + "<red>Unknown type."));
+                    return true;
+                }
+                int level = parse(args[3], 1);
+                target.getInventory().addItem(plugin.wards().ward(type, level));
+                sender.sendMessage(Msg.parse(plugin.prefix() + "<green>Gave " + type.label() + " ward " + level + "."));
+            }
+            default -> sender.sendMessage(Msg.parse(plugin.prefix() + "<gray>/ward give|pocket|catalyst"));
+        }
         return true;
     }
 

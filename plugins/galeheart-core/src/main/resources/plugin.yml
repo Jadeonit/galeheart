@@ -42,6 +42,10 @@ commands:
     description: Personal stash
     usage: /kit
     aliases: [ stash ]
+  ward:
+    description: Give ward items
+    usage: /ward give <player> <type> <level>
+    permission: galeheart.admin
   grant:
     description: Grant a donation rank
     usage: /grant <player> <rank>

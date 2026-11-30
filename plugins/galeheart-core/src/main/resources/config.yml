@@ -475,3 +475,11 @@ kit:
   large-level: 50
   blocked-worlds:
   - arena
+wards:
+  enabled: true
+trades:
+  restock:
+    enabled: true
+    base-price: 10
+    price-per-level: 5
+    cooldown-seconds: 10

@@ -23,6 +23,8 @@ import ru.galeheart.core.quest.QuestManager;
 import ru.galeheart.core.season.SeasonManager;
 import ru.galeheart.core.spawn.SpawnManager;
 import ru.galeheart.core.tweaks.Tweaks;
+import ru.galeheart.core.trade.RestockManager;
+import ru.galeheart.core.ward.WardManager;
 
 /** Hearts, cooldowns, cooling, seasons and quests for GaleHeart SMP. */
 public final class GaleHeartCore extends JavaPlugin {
@@ -44,6 +46,8 @@ public final class GaleHeartCore extends JavaPlugin {
     private StarterKit kit;
     private Tweaks tweaks;
     private KitManager kits;
+    private WardManager wards;
+    private RestockManager restock;
     private NewsManager news;
 
     private String prefix = "<gradient:#4FA9C9:#C8324B>[GaleHeart]</gradient> ";
@@ -72,6 +76,8 @@ public final class GaleHeartCore extends JavaPlugin {
         kit = new StarterKit(this);
         tweaks = new Tweaks(this);
         kits = new KitManager(this);
+        wards = new WardManager(this);
+        restock = new RestockManager(this);
         news = new NewsManager(this);
 
         getServer().getPluginManager().registerEvents(new CoreListener(this), this);
@@ -81,11 +87,14 @@ public final class GaleHeartCore extends JavaPlugin {
         getServer().getPluginManager().registerEvents(achievementGui, this);
         getServer().getPluginManager().registerEvents(tweaks, this);
         getServer().getPluginManager().registerEvents(kits, this);
+        getServer().getPluginManager().registerEvents(wards, this);
+        getServer().getPluginManager().registerEvents(restock, this);
+        wards.registerRecipes();
         tweaks.registerRecipes();
 
         GaleCommand executor = new GaleCommand(this);
         for (String name : new String[]{"hearts", "top", "season", "quest", "pass", "grant", "bounty",
-                "locker", "achievements", "cosmetic", "news", "kit"}) {
+                "locker", "achievements", "cosmetic", "news", "kit", "ward"}) {
             PluginCommand command = getCommand(name);
             if (command != null) {
                 command.setExecutor(executor);
@@ -180,6 +189,14 @@ public final class GaleHeartCore extends JavaPlugin {
 
     public KitManager kits() {
         return kits;
+    }
+
+    public WardManager wards() {
+        return wards;
+    }
+
+    public RestockManager trades() {
+        return restock;
     }
 
     public String prefix() {
